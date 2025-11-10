@@ -27,6 +27,8 @@ build/
 .cache/
 .tmp/
 .env
+.ipynb_checkpoints
+**/.ipynb_checkpoints
 
 # === Symlinks handling ===
 # Track symbolic links inside OnlineWebsite
