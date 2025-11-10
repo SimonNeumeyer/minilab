@@ -1,0 +1,76 @@
+\usepackage{graphicx,ifthen,verbatim,wrapfig,url}
+\usepackage[utf8]{inputenc} 
+\usepackage[ngerman]{babel}
+\usepackage{csquotes}
+\usepackage{ucs} 
+\usepackage{a4wide}
+\usepackage[shortlabels]{enumitem}
+\usepackage[usenames,x11names,final,table]{xcolor}
+\usepackage{listings}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{pgf}
+\usepackage{tikz}
+\usetikzlibrary{arrows,automata}
+\lstset{breaklines=true,
+  basicstyle=\ttfamily,
+  frame=tblr,
+  language=c,
+  numbers=left}
+\usepackage{hyperref}
+
+% Hinweise
+\usepackage[tikz]{mdframed}
+\newmdenv[%
+  backgroundcolor = gray!20,
+  linewidth=0pt,
+  skipabove = 0.5cm,
+  skipbelow = 0cm
+]{notes}
+
+% Misc
+\newcommand{\tbs}{\textbackslash}
+\newcommand{\ttbs}{\tbs\tbs}
+
+% Lösungsausgabe
+\newboolean{loesungen}
+\setboolean{loesungen}{\printloesungen}
+
+\newcommand{\iforiginal}[1]{\ifthenelse{\boolean{loesungen}}{}{#1}}
+\newcommand{\ifloesung}[1]{\ifthenelse{\boolean{loesungen}}{#1}{}}
+
+\newcommand{\umbruchoriginal}{\iforiginal{\newpage}}        % Seitenumbruch nur im Original
+\newcommand{\umbruchlsg}{\ifloesung{\newpage}}              % Seitenumbruch nur in Lösung
+
+\usepackage{comment}
+\newenvironment{loesung}%
+{\ifthenelse{\boolean{loesungen}}{\noindent\textbf{--- Lösung Anfang ---} \mbox{} \newline}{}}%
+{\ifthenelse{\boolean{loesungen}}{\mbox{} \newline \noindent\textbf{--- Lösung Ende ---} \newline}{}}%
+
+\ifthenelse{\boolean{loesungen}}{}{\excludecomment{loesung}}
+
+\newcommand{\einzelloesung}[1]{\ifthenelse{\boolean{loesungen}}{\null
+
+\textbf{Lösung:} #1}{}}
+
+\newcommand{\todo}[1]{\begin{color}{Red1}#1\end{color}}
+
+\renewcommand{\thesubsection}{Aufgabe \arabic{subsection}}
+\newcommand{\aufgabe}[2][]{%
+\ifthenelse{\equal{#2}{}}{\ifthenelse{\equal{#1}{}}{\subsection{}}{\subsection{\hfill(#1)}}}
+{\ifthenelse{\equal{#1}{}}{\subsection{\hspace{-.5em}: #2}}{\subsection{\hspace{-.5em}: #2\hfill(#1)}}}}
+
+\renewcommand{\labelenumi}{\alph{enumi})}
+\renewcommand{\labelenumii}{\arabic{enumii})}
+
+\newcommand{\set}[1]{\{#1\}}
+\newcommand{\fa}[1]{\forall\,#1\colon}
+\newcommand{\ex}[1]{\forall\,#1\colon}
+\renewcommand{\implies}{\Rightarrow}
+\newcommand{\eqv}{\Leftrightarrow}
+\newcommand{\nats}{\mathbb{N}}
+\newcommand{\zz}{\mathrm{\raise0.3ex\hbox{z}\kern-.3em\raise0.0ex\hbox{z}}}
+\newcommand{\qed}{\hfill$\square\qquad$}
+
+\let\mod\relax
+\DeclareMathOperator{\mod}{mod}

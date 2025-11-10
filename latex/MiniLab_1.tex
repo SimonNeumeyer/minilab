@@ -1,0 +1,388 @@
+
+\documentclass[a4paper,german,12pt]{scrreprt}
+
+%%% FOLGENDE ZEILE MUSS ZEILE 4 BLEIBEN!
+\newcommand{\printloesungen}{false}
+\newcommand{\blattnummer}{3}
+\input{include/config.tex}
+%\usepackage{todonotes}
+\usepackage[official]{eurosym}
+
+\usepackage{booktabs} \newcommand{\ra}[1]{\renewcommand{\arraystretch}{#1}}
+
+\usepackage{enumitem}
+\setlist[enumerate,1]{label=\arabic{subsection}.\arabic*,ref=\arabic{subsection}.\arabic*}
+
+\usepackage{chngcntr}
+\counterwithout{figure}{chapter}
+
+\begin{document}
+\input{include/kopf}
+\input{include/ais}
+
+\section*{Teil A: Merkmalsanalyse und Model Selection}
+
+\noindent
+\textbf{Ziel:} In diesem Teil des ersten angewandten Mini-Lab Aufgabenzettels sollen Sie den Umgang mit Regressionsmodellen auf realen Daten demonstrieren. 
+Sie sollen dabei üben, den gegebenen Datensatz zu untersuchen, geeignete Merkmale auszuwählen und die Leistungsfähigkeit 
+verschiedener Modelle zu vergleichen. Dabei wird besonderes Augenmerk auf die Bedeutung einzelner 
+Features, den Umgang mit fehlenden Daten und die Generalisierbarkeit von Modellen gelegt. 
+
+\vspace{1ex}
+\noindent
+\textbf{Datensatz:} 
+Grundlage ist ein Datensatz von Immobilienangeboten (Immobilienscout24, 2017 TODO), 
+der Mietpreise, Flächenangaben und eine Vielzahl  weiterer Objektmerkmale enthält. Dieser Datensatz ist aufgeteilt in einen Trainingsdatensatz und einen Validierungsdatensatz, den sie nutzen können, um während der Entwicklung ihre Modelle auf einem festen Datensatz evaluieren zu können. Ein weiterer Testdatensatz wird später in der Überprüfung der Abgaben zum Messen der Generalisierung eingesetzt und so zur abschließenden Modellbewertung verwendet.
+
+\vspace{1ex}
+\noindent
+\textbf{Tasks:}
+\begin{enumerate}[label=\arabic*.]
+    \item Erste Analyse, Vorverarbeitung und Bereinigung der Daten, erstes Vergleichsmodell
+    \item Aufbau eines linearen Regressionsmodells und Erweiterung um zusätzliche Features
+    \item Modellvergleich für polynomial erweiterte Modelle der wichtigsten Merkmale
+    \item Transfer auf eine neue Stadt mit begrenzten Daten
+    \item Transfer auf einen neuen Zeitraum und inkrementelles (Online-)Lernen
+\end{enumerate}
+
+\vspace{2ex}
+
+\clearpage
+
+\aufgabe{Datenanalyse, Bereinigung und erstes Modell}
+In dieser Aufgabe lernen Sie den bereitgestellten Datensatz kennen und bereiten ihn für die Modellierung vor. 
+Ziel ist es, sich mit der Datenstruktur vertraut zu machen, fehlerhafte oder unvollständige Einträge zu behandeln 
+und ein erstes einfaches Regressionsmodell zu erstellen, das als Baseline dient. 
+Die Vorhersagegröße ist \texttt{totalRent}, d.h. die gesamte monatliche Miete.
+
+Im Verlauf dieser Aufgabe sollen Sie:
+\begin{itemize}
+  \item den Datensatz laden und sich einen Überblick über seine Struktur verschaffen (Spalten, Datentypen, Größenordnungen) 
+  \footnote{Einen Einstieg in \texttt{pandas} geben wir in den Übungen oder finden Sie hier: \url{https://pandas.pydata.org/docs/user_guide/10min.html}, sowie vertiefende Beispiele für verschiedenste Einsatzzwecke hier \url{https://pandas.pydata.org/docs/user_guide/cookbook.html}.},
+  \item Ausreißer identifizieren (benutzen Sie dafür zum Beispiel auch geeignete Visualisierungen als Zwischenschritt) und ggf. entfernen oder begründen, warum sie beibehalten werden,
+  \item fehlende Werte erkennen und sinnvoll behandeln (z.B.\ Mittelwert, Median, oder Abschätzung aus anderen Spalten — etwa \texttt{totalRent} aus \texttt{baseRent} und \texttt{serviceCharge}),
+  \item ein erstes lineares Regressionsmodell zur Vorhersage von \texttt{totalRent} trainieren und evaluieren (über einer Inputdimension).
+\end{itemize}
+
+\vspace{1ex}
+\noindent
+\textbf{Überprüfung / Test:}
+
+\noindent
+Für diesen Aufgabenteil arbeiten Sie in \texttt{src/baseline\_model.py: \\ BaselineLinearModel} und \texttt{src/preprocessing.py: clean\_data, encode\_categorical}.
+
+
+\begin{enumerate}
+  \item Der Trainingsdatensatz enthält mindestens \texttt{n\_train > 330} bereinigte Einträge (keine fehlenden Werte; alle in numerischer Form) mit mehr als zehn Features.  
+  \item Die Performance des Baseline-Modells (lineare Regression über bereinigte Daten, eine Inputdimension) liegt typischerweise bei  
+        $R^2 > 0.75$ und einem \texttt{RMSE} im Bereich von \texttt{$230-250$} \euro~ auf dem Validierungs-/Testdatensatz.
+    \item Es werden dabei auch kategoriale Features sinnvoll extrahiert. So erreicht ein separates Modell, das ausschließlich eins dieser kategorialen Features (nach einfacher Kodierung) verwendet,  
+        eine Vorhersagegüte von mindestens $R^2 > 0.1$. Dies zeigt damit,  
+        dass auch kategoriale Informationen einen Beitrag zur Modellierung leisten können.
+\end{enumerate}
+
+\clearpage
+
+\aufgabe{Feature-Analyse und schrittweise Modellverbesserung}
+Nachdem Sie im ersten Teil ein Basismodell erstellt haben, sollen Sie nun untersuchen, 
+welche Merkmale (Features) die größte Bedeutung für die Mietpreisvorhersage haben. 
+Ziel ist es, den Beitrag einzelner Variablen zu quantifizieren und ein besseres Modell zu entwickeln, 
+das auf den wichtigsten Prädiktoren basiert.
+
+Beginnen Sie mit einer inhaltlichen Einschätzung: Welche Merkmale könnten Ihrer Erwartung nach besonders hilfreich für die Vorhersage sein?
+Überlegen Sie, welche Zusammenhänge mit der Zielgröße \texttt{totalRent} plausibel sind 
+(z.B.\ Fläche, Lage, Baujahr, Ausstattung, Energieeffizienz).  
+
+Beachten Sie dabei, dass \texttt{baseRent} und \texttt{serviceCharge} nicht als Eingaben verwendet werden sollen (und überlegen Sie, warum deren Verwendung problematisch wäre)!
+
+Im Anschluss sollen Sie den tatsächlichen Einfluss der Features empirisch untersuchen:
+
+\begin{itemize}
+  \item Untersuchen Sie zunächst jedes Feature einzeln, um dessen individuellen Zusammenhang mit der Zielgröße 
+        \texttt{totalRent} zu bestimmen (z.B.\ über Korrelation oder über eine einfache lineare Regression mit nur diesem Feature). 
+        So erhalten Sie eine erste Einschätzung, welche Variablen für sich genommen am stärksten mit der Zielgröße zusammenhängen.
+  \item Entwickeln Sie anschließend ein schrittweises Auswahlverfahren, das jeweils dasjenige Feature hinzufügt, 
+        welches die Modellgüte (z.B.\ gemessen an $R^2$ oder RMSE) am stärksten verbessert. 
+        Beginnen Sie mit dem einflussreichsten Einzel-Feature aus dem vorherigen Schritt und 
+        fügen Sie in jedem weiteren Schritt genau ein weiteres Feature hinzu ---
+        immer dasjenige, das in Kombination mit den bereits gewählten Features den größten zusätzlichen Leistungszuwachs bringt. 
+        Auf diese Weise werden redundante Merkmale automatisch benachteiligt, 
+        während sich ergänzende Merkmale bevorzugt werden.
+  \item Vergleichen Sie die Ergebnisse beider Untersuchungen und schlussfolgern Sie, 
+        welche Features offenbar ähnliche Informationen liefern (redundant sind) 
+        und welche sich gegenseitig sinnvoll ergänzen (komplementäre Merkmale bieten).
+  \item Untersuchen Sie dabei auch mindestens zwei kategoriale Merkmale 
+        (z.B.\ Lage, Heizungsart, Gebäudetyp) und analysieren Sie ihren Beitrag zur Modellgüte.
+\end{itemize}
+
+\vspace{1ex}
+\noindent
+\textbf{Überprüfung / Test:}
+
+\noindent
+Für diesen Aufgabenteil implementieren Sie Funktionen in \\ \texttt{src/feature\_analysis.py} und ein erweitertes Modell in \texttt{src/baseline\_model.py}.
+
+\begin{enumerate}
+  \item Eine geordnete Liste der wichtigsten Features (\texttt{analyze\_single\_features}) liegt vor, 
+        sortiert nach absteigendem $R^2$-Wert. 
+        Diese Liste soll mindestens zehn Einträge enthalten, davon zwei kategoriale Variablen. 
+        Die R²-Werte liegen im plausiblen Bereich $0 \le R^2 \le 1$ und die Sortierung ist streng monoton fallend.
+  \item Eine geordnete Teilliste der (nicht redundanten) Features in absteigender Reihenfolge ihrer Nützlichkeit, 
+        basierend auf der schrittweisen Verbesserung der Modellgüte 
+        (\texttt{stepwise\_selection}); diese soll zeigen, wie sich die Modellperformance mit jedem hinzugefügten Feature verbessert.
+  \item Ein Modell mit fünf Features erreicht auf dem Testdatensatz eine 
+        Performance von mindestens $R^2 > 0.8$ und einem \texttt{RMSE} kleiner als \texttt{230~\euro}.
+  \item In einem Plot werden für Trainings- und Validierungsdatensatz die Performances der Modelle unterschiedlicher Komplexität
+        (Anzahl der genutzten Features) visualisiert, um den Einfluss zusätzlicher Features nachvollziehbar zu machen.
+\end{enumerate}
+
+\aufgabe{Polynomiale Modellierung und Model Selection}
+Nachdem Sie in den vorherigen Aufgabenteilen die wichtigsten Merkmale für die Mietpreisvorhersage identifiziert haben, 
+sollen Sie nun untersuchen, wie sich die Auswahl eines Modells und die Modellkomplexität auf die Vorhersagegüte auswirken. 
+Dazu betrachten Sie Polynommodelle verschiedener Grade in Kombinationen mit den zuvor identifizierten Features. 
+Ziel ist es, ein Modell zu finden, das die Daten möglichst gut beschreibt, ohne dabei aber zufällige Schwankungen der Trainingsdaten mit zu lernen.
+
+\begin{figure}[htb]
+    \centering
+    \includegraphics[scale=0.25]{include/Overfitting.pdf}
+    \caption{Zusammenhang Modellkomplexität und Fehler: 
+    Bei zu einfachen Modellen (links) tritt \emph{Underfitting} auf, bei zu komplexen 
+    Modellen (rechts) \emph{Overfitting}. Das optimale Modell liegt im Bereich minimaler Testfehler.}
+    \label{fig:model_complexity}
+\end{figure}
+
+Verwenden Sie fünf einflussreiche numerische Features aus Ihrer vorherigen Untersuchung 
+(z.B.\ \texttt{livingSpace}, \texttt{yearConstructed}, \texttt{numberOfRooms}, \texttt{floor}, \texttt{condition}) 
+und erweitern Sie diese jeweils um polynomiale Terme bis zu einem Grad von 8.  
+Die Modelle sollen weiterhin mithilfe der Normalengleichung (Pseudo-Inverse) über den Trainingsdatensatz gelöst und anschließend über den Validierungsdatensatz evaluiert werden.
+
+\begin{itemize}
+  \item Erstellen Sie für die ausgewählten Features polynomiale Erweiterungen der Grade 1 bis 8 
+      (z.B.\ mit \texttt{PolynomialFeatures} aus \texttt{scikit-learn}). 
+      Dieses Verfahren erzeugt aus den ursprünglichen Eingabevariablen die zusätzlichen polynomialen Terme und stellt die Design Matrix auf, wodurch auch nichtlineare Zusammenhänge 
+      in einem linearen Modell abgebildet werden können.%
+      \footnote{Siehe offizielle \texttt{scikit-learn}-Dokumentation zu \texttt{PolynomialFeatures} mit Beispielen: 
+      \url{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html}}        
+  \item Trainieren Sie für jede Kombination aus Feature-Anzahl (1--5) und Polynomgrad (1--8) ein Modell 
+        und berechnen Sie die Modellgüte (angeben als $R^2$ oder RMSE) auf dem Trainings- und Validierungsdatensatz.
+  \item Visualisieren Sie die Ergebnisse auf zwei Arten: 
+  	\begin{itemize}
+            \item Visualisieren Sie die Ergebnisse in einer \textit{Heatmap}, 
+                  in der die Achsen den Polynomgrad (x-Achse) und die Anzahl der genutzten Features (y-Achse) darstellen, 
+                  sowie die Farbskala die jeweilige Modellgüte (z.B. $R^2$ oder RMSE) darstellt. 
+                  Nutzen Sie hierfür z.B.\ \texttt{matplotlib.pyplot.imshow()} (alternativ: \texttt{seaborn.heatmap()}) 
+                  und beschriften Sie die Achsen sowie geben eine Farbskala an (\texttt{plt.colorbar()}).%
+                  \footnote{Beispiel und Erläuterung einer annotierten Heatmap finden Sie in der offiziellen Matplotlib-Dokumentation: 
+                  \url{https://matplotlib.org/stable/gallery/images_contours_and_fields/image_annotated_heatmap.html}} 
+                  Sie können dazu dann als Erweiterung dies in einer dreidimensionale Grafik mit 
+                  \texttt{matplotlib.pyplot.plot\_surface()} darstellen%
+                  \footnote{Ein Beispiel für eine solche 3D-Oberflächendarstellung finden Sie unter 
+                  \url{https://matplotlib.org/stable/gallery/mplot3d/surface3d.html}}.
+
+	 	\item Zum anderen, stellen Sie in einem separaten 2D-Plot für jede Feature-Anzahl den Verlauf der Modellgüte (siehe Abbildung)
+        über den Polynomgrad dar (mit durchgezogenen Linien für den Trainingsfehler
+        und gestrichelten Linien für den Testfehler; Sie erhalten so je zwei Kurven für jede der fünf Feature-Kombinationen). 
+	\end{itemize}
+  \item Bestimmen Sie für jedes der fünf betrachteten Features den optimalen Polynomgrad, 
+        bei dem das Modell die beste Testleistung erzielt, 
+        und den kleinsten Grad, ab dem Overfitting deutlich sichtbar wird.  
+        Dokumentieren Sie diese Werte in einer Tabelle.
+\end{itemize}
+
+\vspace{1ex}
+\noindent
+\textbf{Überprüfung / Test:}
+
+\noindent
+Für diesen Aufgabenteil implementieren Sie Funktionen in \texttt{src/polynomial\_analysis.py}.
+
+\begin{enumerate}
+  \item Für jedes der fünf Feature-Kombinationen ist ein optimaler Polynomgrad anzugeben 
+        (typischerweise zwischen 2 und 4) sowie ein Grad, ab dem Overfitting sichtbar wird 
+        (typischerweise ab Grad 5--6).
+  \item Die Heatmap (oder 3D-Darstellung) soll den deutlichen Leistungsanstieg im Training 
+        und gleichzeitig den Einbruch der Testleistung bei hohen Graden aufzeigen.
+  \item In den 2D-Plots sind für alle Feature-Kombinationen 
+        über den Polynomgrad getrennte Kurven für Trainings- und Testleistung dargestellt.
+  \item Das insgesamt beste Modell (auf Validierungsdaten) liegt im mittleren Komplexitätsbereich 
+        mit einer Performance von etwa $R^2 \approx 0.85$--$0.90$.
+\end{enumerate}
+
+\section*{Teil B: Gradient Descent und Online Learning}
+\setcounter{subsection}{3}
+\aufgabe{Räumlicher Transfer und Gradient Descent}
+In diesem Teil des Mini-Lab werden Konzepte der Model Selection und der Optimierung über iterative Verfahren miteinander verbunden. 
+Sie lernen, wie ein bereits trainiertes Modell auf neue Daten übertragen werden kann (Transfer) und 
+wie mithilfe des \emph{Gradient Descent}-Verfahrens Modelle schrittweise verbessert oder an neue Daten angepasst werden können. 
+Dies ist ein Schritt hin zum (dann folgenden) \emph{Online-Learning}.
+
+Nachdem Sie in den bisherigen Aufgabenteilen Modelle zur Mietpreisvorhersage für Münster erstellt und optimiert haben, 
+sollen Sie nun untersuchen, inwieweit sich diese Modelle auf Daten einer anderen Stadt (Bielefeld) übertragen lassen. 
+Zugleich lernen Sie ein numerisches Optimierungsverfahren (Gradient Descent) kennen, 
+das eine schrittweise Anpassung von Modellparametern erlaubt und so auch für inkrementelles Lernen geeignet ist.
+
+\textbf{Ziel:} 
+Untersucht wird, wie gut sich trainierte Modelle auf neue Regionen übertragen lassen, 
+wie stark sie dabei über- oder unteranpassen, 
+und ob ein fortlaufendes Lernen über Gradient Descent helfen kann zu einer verbesserten Generalisierung bzw. zum Abstellen von Overfitting.
+Die Daten der neuen Stadt (Bielefeld) liegen in gleicher Struktur vor wie die bisherigen Datensätze, 
+enthalten jedoch nur sehr wenige Trainingsbeispiele (ca.\ 30). 
+
+\begin{itemize}
+  \item Wenden Sie Ihre bestehende Datenbereinigung (\texttt{cleaning\_functions.py}) 
+        auf den Datensatz \texttt{train_bielefeld.csv} an. 
+        Prüfen Sie einmal kurz, welche Spalten vollständig vorliegen, und ob sich deren Verteilungen 
+        von den Münster-Daten unterscheiden (was für Erwartungen ergeben sich daraus für die Vorhersagequalität?). 
+
+  \item Wenden Sie das in Aufgabe~3 identifizierte beste Polynommodell 
+        (optimale Feature-Kombination und Polynomgrad) und auf den Münsteraner Daten trainierte Modell
+        direkt auf den Bielefeld-Datensatz an. 
+        %Bewerten Sie dessen Leistung im Cross-Validation-Setup und dokumentieren Sie, 
+        %wie stark sich die Modellgüte im Vergleich zur Münster-Evaluation verändert hat.
+
+  \item Trainieren Sie anschließend ein Modell, das ausschließlich auf den Bielefeld-Daten basiert. 
+        Verwenden Sie dazu dieselbe Modellstruktur (gleiche Feature-Anzahl und Polynomgrad).
+        Diskutieren Sie, ob und in welchem Maße das Modell overfittet, 
+        und nutzen Sie hier Cross-Validation.
+
+  \item Implementieren Sie ein lineares Modell mit Gradient Descent in \texttt{src/gradient\_descent.py}. 
+        Trainieren Sie dieses Modell zunächst auf den Münster-Daten 
+        und verwenden Sie anschließend das gleiche Modell, um es auf die Bielefeld-Daten weiter zu trainieren. 
+        Beobachten Sie dabei, wie sich Trainings- und Validierungsfehler im Verlauf des weiteren Trainings auf den wenigen Samples entwickelt. 
+        Nutzen Sie \emph{Early Stopping}, um das Training zu beenden, 
+        sobald die Testleistung beginnt, sich zu verschlechtern.%
+        \footnote{Ein Überblick zu Gradient Descent und Early Stopping findet sich in der \texttt{scikit-learn}-Dokumentation: 
+        \url{https://scikit-learn.org/stable/modules/sgd.html}} 
+        Vergleichen Sie dieses inkrementell trainierte Modell mit dem analytisch gelösten linearen Modell aus Aufgabe~1.
+\end{itemize}
+
+\vspace{1ex}
+\noindent
+\textbf{Überprüfung / Test:}
+
+\noindent
+Für diesen Aufgabenteil implementieren Sie Funktionen in \texttt{src/spatial\_transfer.py}.
+
+\begin{enumerate}
+  \item Anwendung der \texttt{clean\_data}-Funktion auf den neuen Datensatz führt zu mindestens \texttt{n\_train > 25} gültigen Trainingsbeispielen.  
+  \item Das übertragene Münster-Modell zeigt auf den Bielefeld-Daten einen Abfall der Testgüte um typischerweise 10--20\,\% ($R^2$).  
+  \item Das lokal auf Bielefeld trainierte Modell zeigt Overfitting ($R^2_\text{train} > 0.8$, $R^2_\text{test} < 0.6$).  
+  \item Der Gradient-Descent-Ansatz mit Early Stopping liefert ein Modell, das zwischen beiden Extremen liegt 
+        und typischerweise eine Testperformance von $R^2 \approx 0.75$--$0.8$ erreicht.  
+  \item Die Implementierung von Gradient Descent ist funktional und konvergiert mit geeigneter Lernrate 
+        (z.B.\ $\eta \in [10^{-4}, 10^{-2}]$).  
+\end{enumerate}
+
+\vspace{2ex}
+
+\renewcommand{\thetable}{\arabic{table}}
+\setcounter{table}{0} % optional: falls vorher schon gezählt wurde
+
+\begin{table}[tbh]
+\centering
+\ra{1.1}
+\caption{Vergleich der Modellgüten zwischen Münster- und Bielefeld-Datensätzen. 
+Die Einträge sind mit den gemessenen Metriken ($R^2$, RMSE) zu ergänzen.}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lcccccc}
+    \toprule
+    \textbf{Modell (Grad / Features)} & \textbf{Trainingsdaten} & \textbf{Methode} & \textbf{$R^2_\text{Train}$} & \textbf{$R^2_\text{Test}$} & \textbf{RMSE [\euro]} & \textbf{Overfit.} \\
+    \midrule
+    Polynom (Grad 3, 5~Features) & MS $\rightarrow$ B & analytisch &  &  &  &  \\
+    Polynom (Grad 3, 5~Features) & B & analytisch &  &  &  &  \\
+    Linear (1~Feature) & MS & analytisch &  &  &  &  \\
+    Linear (1~Feature) & MS $\rightarrow$ B & GD (Early Stop) &  &  &  &  \\
+    \bottomrule
+\end{tabular}
+}
+\label{tab:transfer_models}
+\end{table}
+
+\aufgabe{Online Learning und zeitlicher Transfer}
+In dieser abschließenden Aufgabe sollen Sie das Gradientenabstiegsverfahren anwenden als eine Form von \emph{inkrementellem Lernen} (Online Learning). 
+Dabei soll ein Modell schrittweise an neue Daten angepasst werden, 
+die zu einem späteren Zeitpunkt (Jahr~2025) erhoben wurden. 
+Ziel ist es, die Übertragbarkeit und Anpassungsfähigkeit der bisher entwickelten Modelle 
+auf zeitlich veränderte Daten zu untersuchen.
+
+Als Ausgangspunkt dienen die Modelle und Funktionen aus Aufgabe~4, 
+insbesondere die Implementierung des Gradient Descent. 
+Die neuen Daten besitzen eine ähnliche, 
+aber nicht vollständig identische Struktur wie die bisherigen Datensätze (2017) und es haben sich Features geändert.
+Daher sollen nur jene Features berücksichtigt werden, die in beiden Datensätzen vorkommen.
+
+\textbf{Ziel:} 
+Untersuchen Sie, wie sich ein bereits trainiertes lineares Modell auf neuen Daten verhält und dann auf diese neue Daten anpassen lässt.
+Vergleichen Sie das Verhalten eines Modells, das vollständig neu auf den 2025-Daten trainiert wurde, 
+mit einem Modell, das durch schrittweise Weiteranpassung (Online-Learning) verbessert wird.
+
+\begin{itemize}
+  \item Machen Sie sich vertraut mit dem Datensatz \texttt{train\_2025.csv} und der Struktur der Daten. Führen Sie notwendige Vorverarbeitung durch und
+        identifizieren Sie gemeinsame Features, 
+        die sowohl in den 2017- als auch in den 2025-Daten enthalten sind.
+
+  \item Trainieren Sie ein lineares Regressionsmodell (wie in den vorhergehenden Aufgaben aufgestellt mit der Normalengleichung) 
+        nur auf den Trainingsdaten aus 2025 (es liegen nur 25 Sampels dafür vor).
+        Verwenden Sie Cross-Validation zur Abschätzung der Generalisierungsleistung.
+
+  \item Nutzen Sie anschließend Ihre bestehende Gradient-Descent-Implementierung, 
+        um ein Modell zunächst auf den Münster-2017-Daten vorzutrainieren 
+        und danach schrittweise (inkrementell) auf die neuen 2025-Daten weiter anzupassen. 
+        Zeichnen Sie während des Trainings eine \emph{Learning Curve}, 
+        die den Verlauf von Trainings- und Testfehler (RMSE, $R^2$) über die Epochen zeigt. 
+        Führen Sie \emph{Early Stopping} ein, sobald Overfitting sichtbar wird.
+
+  \item Vergleichen Sie das weitertrainierte Modell (vor Overfitting) mit dem Modell, 
+        das nur auf den 2025-Daten trainiert wurde, 
+        sowie mit dem unveränderten Modell, das nur auf den 2017-Daten basiert. 
+        Überlegen Sie, welche Variante die beste Balance zwischen Stabilität und Anpassungsfähigkeit bietet.
+
+  \item Variieren Sie Lernrate ($\eta$) und ggf.\ Regularisierung ($\lambda$) 
+        und beobachten Sie, wie diese Parameter den Anpassungsverlauf und das Risiko des Überanpassens beeinflussen.%
+        \footnote{Eine Einführung zu Lernratensteuerung und inkrementeller Modellanpassung 
+        findet sich in der \texttt{scikit-learn}-Dokumentation zu SGD: 
+        \url{https://scikit-learn.org/stable/modules/sgd.html}}
+\end{itemize}
+
+\vspace{1ex}
+\noindent
+\textbf{Überprüfung / Test:}
+
+\noindent
+Für diesen Aufgabenteil implementieren Sie Funktionen in \texttt{src/temporal\_transfer.py}.
+
+\begin{enumerate}
+  \item Das neu trainierte 2025-Modell zeigt erwartungsgemäß starkes Overfitting 
+        ($R^2_\text{train} > 0.9$, $R^2_\text{test} < 0.6$).  
+  \item Das inkrementell weitertrainierte Gradient-Descent-Modell 
+        erreicht eine Testleistung von etwa $R^2 \approx 0.75$–$0.8$ 
+        bei stabiler Trainingskurve (kein Überanpassen).  
+  \item Die Learning Curve zeigt klar den Übergang von schnellem Lernfortschritt zu beginnender Überanpassung, 
+        die durch Early Stopping abgefangen wird.  
+\end{enumerate}
+
+%\vspace{2ex}
+%\noindent
+%\textbf{Ergebnistabelle:}
+%
+%\begin{table}[tbh]
+%\centering
+%\ra{1.1}
+%\caption{Vergleich der Modellleistungen für zeitlichen Transfer und Online-Learning. 
+%Die Einträge sind mit den gemessenen Metriken ($R^2$, RMSE) zu ergänzen.}
+%\resizebox{\columnwidth}{!}{
+%\begin{tabular}{lcccccc}
+%    \toprule
+%    \textbf{Modell (Features)} & \textbf{Trainingsdaten} & \textbf{Methode} & \textbf{$R^2_\text{Train}$} & \textbf{$R^2_\text{Test}$} & \textbf{RMSE [\euro]} & \textbf{Early Stop?} \\
+%    \midrule
+%    Linear (gemeinsame Features) & Münster~2017 & analytisch &  &  &  &  \\
+%    Linear (gemeinsame Features) & Münster~2017 $\rightarrow$ Münster~2025 & Gradient Descent &  &  &  &  \\
+%    Linear (gemeinsame Features) & Münster~2025 & analytisch &  &  &  &  \\
+%    Linear (gemeinsame Features) & Münster~2025 & Gradient Descent (Online) &  &  &  &  \\
+%    \bottomrule
+%\end{tabular}
+%}
+%\label{tab:online_learning}
+%\end{table}
+
+\end{document}

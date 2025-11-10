@@ -57,8 +57,8 @@ def test_baseline_model_performance():
     eval_result = evaluate_model(model, X_val, y_val)
 
     # Expected performance range
-    assert 0.65 <= eval_result["r2"] <= 0.75, f"Unexpected R²: {eval_result['r2']:.3f}"
-    assert 120 <= eval_result["rmse"] <= 160, f"Unexpected RMSE: {eval_result['rmse']:.1f}"
+    assert 0.75 <= eval_result["r2"], f"Unexpected R²: {eval_result['r2']:.3f}"
+    assert eval_result["rmse"] <= 250, f"Unexpected RMSE: {eval_result['rmse']:.1f}"
 
     print(f"✅ Baseline model performance within expected range — R²: {eval_result['r2']:.3f}, RMSE: {eval_result['rmse']:.1f}€")
 
