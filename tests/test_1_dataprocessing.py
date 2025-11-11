@@ -1,3 +1,16 @@
+"""
+Test file for Task 1
+-----------------------------------------------------------
+This file validates:
+  1. Check cleaning result (structure + missing values)
+  2. Baseline model performance on 1D input (livingSpace -> totalRent)
+  3. Contribution of categorical feature(s)
+
+Run manually via:
+    python -m pytest -s tests/test_1_dataprocessing.py
+(-v verbose delivers more details.)
+"""
+
 import pytest
 import numpy as np
 import pandas as pd
@@ -9,9 +22,6 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
 from src.preprocessing import clean_data
 from src.baseline_model import train_baseline_model, evaluate_model
-
-# For running the tests - call (from the upper level directory): python tests/test_1_data_processing.py -v
-# or -s for a more verbose behavior (not supressing the stdout calls)
 
 # ---------------------------------------------------------------------
 # 1.1 Test: Check cleaning result (structure + missing values)
