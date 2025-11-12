@@ -84,7 +84,7 @@ Für diesen Aufgabenteil arbeiten Sie in \texttt{src/baseline\_model.py: \\ Base
   \item Die Performance des Baseline-Modells (lineare Regression über bereinigte Daten, eine Inputdimension) liegt typischerweise bei  
         $R^2 > 0.75$ und einem \texttt{RMSE} im Bereich von \texttt{$230-250$} \euro~ auf dem Validierungs-/Testdatensatz.
     \item Es werden dabei auch kategoriale Features sinnvoll extrahiert. So erreicht ein separates Modell, das ausschließlich eins dieser kategorialen Features (nach einfacher Kodierung) verwendet,  
-        eine Vorhersagegüte von mindestens $R^2 > 0.1$. Dies zeigt damit,  
+        eine Vorhersagegüte von mindestens $R^2 > 0.05$. Dies zeigt damit,  
         dass auch kategoriale Informationen einen Beitrag zur Modellierung leisten können.
 \end{enumerate}
 
@@ -212,7 +212,7 @@ Für diesen Aufgabenteil implementieren Sie Funktionen in \texttt{src/polynomial
   \item In den 2D-Plots sind für alle Feature-Kombinationen 
         über den Polynomgrad getrennte Kurven für Trainings- und Testleistung dargestellt.
   \item Das insgesamt beste Modell erreicht eine hohe Trainingsperformanz ($R^2 > 0.85$). Für den Validierungsdatensatz sollten Sie dabei ebenso
-        auf eine Performance von etwa $R^2 \approx 0.75$--$0.90$ kommen.
+        auf eine Performance von etwa $R^2 \approx 0.8$--$0.90$ kommen.
 \end{enumerate}
 
 \section*{Teil B: Gradient Descent und Online Learning}

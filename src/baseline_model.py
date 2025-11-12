@@ -79,10 +79,6 @@ def evaluate_feature_set(df_train, df_val, feature_list, target="totalRent"):
     Used by the stepwise feature selection procedure in Task 2.
     """
 
-    # Drop NaN rows for the selected features
-    df_train_sub = df_train[feature_list + [target]].dropna()
-    df_val_sub = df_val[feature_list + [target]].dropna()
-
     X_train = df_train_sub[feature_list].to_numpy()
     y_train = df_train_sub[target].to_numpy()
     X_val = df_val_sub[feature_list].to_numpy()
