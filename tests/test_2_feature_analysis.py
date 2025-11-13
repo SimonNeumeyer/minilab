@@ -15,8 +15,8 @@ import pandas as pd
 import os, sys, math
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src_solution.feature_analysis import analyze_single_features, stepwise_selection
-from src_solution.preprocessing import clean_data
+from src.feature_analysis import analyze_single_features, stepwise_selection
+from src.preprocessing import clean_data
 from src.baseline_model import evaluate_feature_set
 from src.visualization import plot_feature_performance
 from sklearn.linear_model import LinearRegression
@@ -57,7 +57,7 @@ def test_single_feature_ranking():
     ]
     assert len(cat_features) >= 2, "At least two categorical (_num) features expected"
 
-    #print(f"✅ Single feature ranking valid ({len(ranking)} features, top: {ranking[0][0]})")
+    print(f"✅ Single feature ranking valid ({len(ranking)} features, top: {ranking[0]})")
 
 
 # ---------------------------------------------------------------------
@@ -144,4 +144,4 @@ def test_visualization_feature_performance():
     # Check file existence
     assert os.path.exists(output_path), f"Expected plot not found: {output_path}"
 
-    print(f"✅ Task 2 visualization successfully saved → {output_path}")
+    print("✅ Task 2 visualization successfully saved -> {output_path}")

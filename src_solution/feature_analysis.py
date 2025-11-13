@@ -85,6 +85,6 @@ def stepwise_selection(df: pd.DataFrame, features: list, target_col: str = "tota
         {"n_features": 2, "features": ["livingSpace", "noRooms"], "r2": 0.78, "rmse": 210.0},
         {"n_features": 3, "features": ["livingSpace", "noRooms", "floor"], "r2": 0.82, "rmse": 190.0},
         {"n_features": 4, "features": ["livingSpace", "noRooms", "floor", "picturecount"], "r2": 0.85, "rmse": 180.0},
-        {"n_features": 5, "features": ["livingSpace", "yearConstructed", "hasKitchen", "condition_num", "yearConstructed"], "r2": 0.87, "rmse": 175.0},
+        {"n_features": 5, "features": ["livingSpace", "yearConstructed", "hasKitchen", "condition_num", "floor"], "r2": 0.87, "rmse": 175.0},
     ]
     return dummy_results

@@ -6,8 +6,23 @@ structures in the correct format so that tests and example notebooks can
 run successfully.
 """
 
+def build_polynomial_design_matrix(X_full, n_features, degree):
+    """
+    Given the cleaned dataframe, a feature list, and a polynomial degree:
+    - extracts X_train / X_val
+    - expands them into polynomial features
+    Returns (X_train_poly, X_val_poly, y_train, y_val)
+    """
+
+    # extract degree columns
+    X_poly = X_full[:, :n_features]
+
+    # ToDo: This only selects the columns, but is not setting up the design matrix
+
+    return X_poly
+
 # ---------------------------------------------------------------------
-# Polynomial analysis (Task 3.1)
+# Polynomial analysis
 # ---------------------------------------------------------------------
 def evaluate_polynomial_models(X_train=None, y_train=None, X_val=None, y_val=None, feature_names=None, max_degree=6):
     """
@@ -45,6 +60,62 @@ def evaluate_polynomial_models(X_train=None, y_train=None, X_val=None, y_val=Non
     print("Dummy polynomial results returned.")
     return dummy_results
 
+#---------------------------------------------------------------------
+# Analyze Performance of Polynomial Models (Task 3.1)
+# ---------------------------------------------------------------------
+def analyze_polynomial_performance(poly_results):
+    """
+    Analyze polynomial model evaluation results and determine
+    the optimal and overfitting degrees for each feature combination.
+
+    Parameters
+    ----------
+    poly_results : list of dict
+        Output of evaluate_polynomial_models(), containing keys:
+        'features', 'degree', 'r2_val', 'rmse_val', etc.
+
+    Returns
+    -------
+    list of dict
+        [
+            {
+                "features": ["livingSpace"],
+                "optimal_degree": 3,
+                "optimal_r2_val": 0.77,
+                "optimal_rmse_val": 205,
+                "overfit_degree": 5,
+                "overfit_r2_val": 0.68,
+                "overfit_rmse_val": 270
+            },
+            ...
+        ]
+    """
+    # Task 3.1: You have to iterate over the poly_results structure
+    # (which comes from evaluate_polynomial_models)
+    # group entries by feature combination
+    dummy_summary = [
+        {
+            "features": ["livingSpace"],
+            "optimal_degree": 3,
+            "optimal_r2_val": 0.77,
+            "optimal_rmse_val": 205,
+            "overfit_degree": 5,
+            "overfit_r2_val": 0.68,
+            "overfit_rmse_val": 270
+        },
+        {
+            "features": ["livingSpace", "noRooms"],
+            "optimal_degree": 2,
+            "optimal_r2_val": 0.82,
+            "optimal_rmse_val": 190,
+            "overfit_degree": 5,
+            "overfit_r2_val": 0.71,
+            "overfit_rmse_val": 255
+        }
+    ]
+
+    return dummy_summary
+
 # ---------------------------------------------------------------------
 # Task 3.4 — Dummy function for “best model” selection
 # ---------------------------------------------------------------------
@@ -62,6 +133,4 @@ def get_best_polynomial_model(results_list):
         "r2_val": 0.7,
         "rmse_val": 160,
     }
-    print(f"✅ Dummy best model: {best_model['features']} (degree {best_model['degree']}) "
-          f"R² train: {best_model['r2_train']:.2f}, val: {best_model['r2_val']:.2f}")
     return best_model

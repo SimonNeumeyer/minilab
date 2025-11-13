@@ -117,44 +117,74 @@ def plot_heatmap_performance(results_list, output_dir="results", metric="r2_val"
     path = os.path.join(output_dir, f"{file_name}_{metric}.pdf")
     plt.savefig(path)
     plt.close(fig)
-    print(f"✅ Saved heatmap to: {path}")
+    #print(f"Saved heatmap to: {path}")
     return path
 
 
 # ---------------------------------------------------------------------
 # 2D plot: train vs. validation curves over degree (Task 3.3)
 # ---------------------------------------------------------------------
-def plot_polynomial_results(results_list, output_dir="results", file_name="Task_3_curves"):
+def plot_polynomial_results(results_list, output_dir="results", file_name="Task_3_3_curves"):
     """
-    Plot R² (train vs validation) over polynomial degree for a flat list of results.
+    Create one figure per feature set.
+    Each figure shows train/validation RMSE (solid/dashed, left axis)
+    and train/validation R² (solid/dashed, right axis),
+    over polynomial degrees.
+    """
 
-    Parameters
-    ----------
-    results_list : list of dict
-        Flat list from evaluate_polynomial_models().
-    """
     os.makedirs(output_dir, exist_ok=True)
-    fig, ax = plt.subplots(figsize=(6, 4))
 
-    # Sort by polynomial degree
-    sorted_results = sorted(results_list, key=lambda x: x["degree"])
-    degrees = [r["degree"] for r in sorted_results]
-    r2_train = [r["r2_train"] for r in sorted_results]
-    r2_val = [r["r2_val"] for r in sorted_results]
+    # --- group by feature set ---
+    from itertools import groupby
+    key_fn = lambda r: tuple(r["features"])
+    groups = sorted(results_list, key=key_fn)
 
-    # Plot
-    ax.plot(degrees, r2_train, marker="o", label="Train R²")
-    ax.plot(degrees, r2_val, marker="x", linestyle="--", label="Validation R²")
+    for features, group in groupby(groups, key=key_fn):
+        group = list(group)
+        group_sorted = sorted(group, key=lambda x: x["degree"])
 
-    ax.set_xlabel("Polynomial degree")
-    ax.set_ylabel("R²")
-    ax.set_title("Polynomial model performance")
-    ax.legend(fontsize=8)
-    ax.grid(True, linestyle=":")
-    plt.tight_layout()
+        degrees = [g["degree"] for g in group_sorted]
 
-    path = os.path.join(output_dir, f"{file_name}.pdf")
-    plt.savefig(path)
-    plt.close(fig)
-    print(f"✅ Saved polynomial performance plot to: {path}")
-    return path
+        rmse_train = [g["rmse_train"] for g in group_sorted]
+        rmse_val   = [g["rmse_val"]   for g in group_sorted]
+
+        r2_train = [g["r2_train"] for g in group_sorted]
+        r2_val   = [g["r2_val"]   for g in group_sorted]
+
+        # --- plotting ---
+        fig, ax1 = plt.subplots(figsize=(7, 4))
+        ax2 = ax1.twinx()
+
+        # RMSE on left axis
+        ax1.plot(degrees, rmse_train, color="tab:blue", marker="o", label="Train RMSE")
+        ax1.plot(degrees, rmse_val,   color="tab:blue", linestyle="--", marker="x", label="Val RMSE")
+
+        # R² on right axis
+        ax2.plot(degrees, r2_train, color="tab:red", marker="o", label="Train R²")
+        ax2.plot(degrees, r2_val,   color="tab:red", linestyle="--", marker="x", label="Val R²")
+
+        # --- labels & formatting ---
+        ax1.set_xlabel("Polynomial degree")
+        ax1.set_ylabel("RMSE (lower is better)", color="tab:blue")
+        ax2.set_ylabel("R² (higher is better)", color="tab:red")
+
+        ax1.grid(True, linestyle=":", alpha=0.6)
+
+        # Title includes feature set
+        ax1.set_title(f"Polynomial Results for Features: {', '.join(features)}")
+
+        # Combined legend
+        lines1, labels1 = ax1.get_legend_handles_labels()
+        lines2, labels2 = ax2.get_legend_handles_labels()
+        fig.legend(lines1 + lines2, labels1 + labels2, loc="lower center", ncol=2, fontsize=8)
+
+        # Leave space below for legend
+        plt.tight_layout(rect=[0, 0.12, 1, 1])
+
+        # Save file
+        safe_name = "_".join(features)
+        path = os.path.join(output_dir, f"{file_name}_{safe_name}.pdf")
+        plt.savefig(path)
+        plt.close(fig)
+
+        #print(f"📈 Saved: {path}")

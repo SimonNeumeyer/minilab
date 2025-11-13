@@ -20,7 +20,7 @@ from sklearn.metrics import r2_score, root_mean_squared_error
 import os, sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src_solution.preprocessing import clean_data
+from src.preprocessing import clean_data
 from src.baseline_model import train_baseline_model, evaluate_model
 
 # ---------------------------------------------------------------------

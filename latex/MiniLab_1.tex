@@ -158,7 +158,7 @@ Ziel ist es, ein Modell zu finden, das die Daten möglichst gut beschreibt, ohne
     \label{fig:model_complexity}
 \end{figure}
 
-Verwenden Sie fünf einflussreiche numerische Features aus Ihrer vorherigen Untersuchung 
+Verwenden Sie drei einflussreiche numerische Features aus Ihrer vorherigen Untersuchung 
 (z.B.\ \texttt{livingSpace}, \texttt{yearConstructed}, \texttt{numberOfRooms}, \texttt{floor}, \texttt{condition}) 
 und erweitern Sie diese jeweils um polynomiale Terme bis zu einem Grad von 6.  
 Die Modelle sollen weiterhin mithilfe der Normalengleichung (Pseudo-Inverse) über den Trainingsdatensatz gelöst und anschließend über den Validierungsdatensatz evaluiert werden.
@@ -170,7 +170,7 @@ Die Modelle sollen weiterhin mithilfe der Normalengleichung (Pseudo-Inverse) üb
       in einem linearen Modell abgebildet werden können.%
       \footnote{Siehe offizielle \texttt{scikit-learn}-Dokumentation zu \texttt{PolynomialFeatures} mit Beispielen: 
       \url{https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.PolynomialFeatures.html}}        
-  \item Trainieren Sie für jede Kombination aus Feature-Anzahl (1--5) und Polynomgrad (1--6) ein Modell 
+  \item Trainieren Sie für jede Kombination aus Feature-Anzahl (1--3) und Polynomgrad (1--6) ein Modell 
         und berechnen Sie die Modellgüte (angeben als $R^2$ oder RMSE) auf dem Trainings- und Validierungsdatensatz.
   \item Visualisieren Sie die Ergebnisse auf zwei Arten: 
   	\begin{itemize}
@@ -188,12 +188,12 @@ Die Modelle sollen weiterhin mithilfe der Normalengleichung (Pseudo-Inverse) üb
 
 	 	\item Zum anderen, stellen Sie in einem separaten 2D-Plot für jede Feature-Anzahl den Verlauf der Modellgüte (siehe Abbildung)
         über den Polynomgrad dar (mit durchgezogenen Linien für den Trainingsfehler
-        und gestrichelten Linien für den Testfehler; Sie erhalten so je zwei Kurven für jede der fünf Feature-Kombinationen). 
+        und gestrichelten Linien für den Testfehler; Sie erhalten so je zwei Kurven für jede der drei Feature-Kombinationen). 
 	\end{itemize}
-  \item Bestimmen Sie für jedes der fünf betrachteten Features den optimalen Polynomgrad, 
+  \item Bestimmen Sie für jedes der drei betrachteten Features den optimalen Polynomgrad, 
         bei dem das Modell die beste Testleistung erzielt, 
         und den kleinsten Grad, ab dem Overfitting deutlich sichtbar wird.  
-        Dokumentieren Sie diese Werte in einer Tabelle.
+        Dokumentieren Sie diese Werte in einer Tabellenform (diese wird zurück gegeben als ein \texttt{dict} als Rückgabe des Aufrufs von \texttt{analyze\_polynomial\_performance(poly\_results)}).
 \end{itemize}
 
 \vspace{1ex}
@@ -204,15 +204,15 @@ Die Modelle sollen weiterhin mithilfe der Normalengleichung (Pseudo-Inverse) üb
 Für diesen Aufgabenteil implementieren Sie Funktionen in \texttt{src/polynomial\_analysis.py}.
 
 \begin{enumerate}
-  \item Für jedes der fünf Feature-Kombinationen ist ein optimaler Polynomgrad anzugeben 
-        (typischerweise zwischen 2 und 4) sowie ein Grad, ab dem Overfitting sichtbar wird 
-        (typischerweise ab Grad 5--6).
+  \item Für jedes der drei Feature-Kombinationen ist ein optimaler Polynomgrad anzugeben 
+        (typischerweise zwischen 1 und 4) sowie ein Grad, ab dem Overfitting sichtbar wird 
+        (vermutlich im Bereich von Grad 3--6). Überlegen Sie, warum dies für mehr Features instabil wird oder werden könnte (Dimensionalität der Design-Matrix).
   \item Die Heatmap (oder 3D-Darstellung) soll den deutlichen Leistungsanstieg im Training 
         und gleichzeitig den Einbruch der Testleistung bei hohen Graden aufzeigen.
   \item In den 2D-Plots sind für alle Feature-Kombinationen 
         über den Polynomgrad getrennte Kurven für Trainings- und Testleistung dargestellt.
-  \item Das insgesamt beste Modell erreicht eine hohe Trainingsperformanz ($R^2 > 0.85$). Für den Validierungsdatensatz sollten Sie dabei ebenso
-        auf eine Performance von etwa $R^2 \approx 0.8$--$0.90$ kommen.
+  \item Das insgesamt beste Modell erreicht eine hohe Trainingsperformanz ($R^2 > 0.83$). Für den Validierungsdatensatz sollten Sie dabei ebenso
+        auf eine Performance von etwa $R^2 \approx 0.8$--$0.85$ kommen.
 \end{enumerate}
 
 \section*{Teil B: Gradient Descent und Online Learning}
