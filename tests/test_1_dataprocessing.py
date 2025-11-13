@@ -52,19 +52,26 @@ def test_baseline_model_performance():
     df_train = pd.read_csv("data/train.csv")
     df_val = pd.read_csv("data/validation.csv")
 
-    # Clean both datasets
-    df_train_clean = clean_data(df_train)
-    df_val_clean = clean_data(df_val)
+    df_train_clean = clean_data(df_train, train=True)
+    df_val_clean = clean_data(df_val, train=False)
 
     # Convert to numpy arrays
-    X_train = df_train_clean[["livingSpace"]].to_numpy()
+    # X_train = df_train_clean[["livingSpace"]].to_numpy()
+    # y_train = df_train_clean["totalRent"].to_numpy()
+    # X_val = df_val_clean[["livingSpace"]].to_numpy()
+    # y_val = df_val_clean["totalRent"].to_numpy()
+    X_train = df_train_clean.drop(columns=["totalRent"]).to_numpy()
     y_train = df_train_clean["totalRent"].to_numpy()
-    X_val = df_val_clean[["livingSpace"]].to_numpy()
+    X_val = df_val_clean.drop(columns=["totalRent"]).to_numpy()
     y_val = df_val_clean["totalRent"].to_numpy()
 
     # Train and evaluate
     model = train_baseline_model(X_train, y_train)
+    train_result = evaluate_model(model, X_train, y_train)
     eval_result = evaluate_model(model, X_val, y_val)
+
+    print(f" Train result — R²: {train_result['r2']:.3f}, RMSE: {train_result['rmse']:.1f}€")
+    print(f" Val result — R²: {eval_result['r2']:.3f}, RMSE: {eval_result['rmse']:.1f}€")
 
     # Expected performance range
     assert 0.75 <= eval_result["r2"], f"Unexpected R²: {eval_result['r2']:.3f}"
