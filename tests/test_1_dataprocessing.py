@@ -20,8 +20,8 @@ from sklearn.metrics import r2_score, root_mean_squared_error
 import os, sys
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from src.preprocessing import clean_data
-from src.baseline_model import train_baseline_model, evaluate_model
+from simon_solution.preprocessing import clean_data
+from simon_solution.baseline_model import train_baseline_model, evaluate_model
 
 # ---------------------------------------------------------------------
 # 1.1 Test: Check cleaning result (structure + missing values)

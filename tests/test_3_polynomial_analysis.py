@@ -19,9 +19,9 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 from sklearn.linear_model import LinearRegression
 from sklearn.metrics import r2_score, root_mean_squared_error
 
-from src.preprocessing import clean_data
-from src.polynomial_analysis import evaluate_polynomial_models, analyze_polynomial_performance, get_best_polynomial_model, build_polynomial_design_matrix
-from src.visualization import plot_polynomial_results, plot_heatmap_performance
+from simon_solution.preprocessing import clean_data
+from simon_solution.polynomial_analysis import evaluate_polynomial_models, analyze_polynomial_performance, get_best_polynomial_model, build_polynomial_design_matrix, get_candidate_features
+from simon_solution.visualization import plot_polynomial_results, plot_heatmap_performance
 
 # ---------------------------------------------------------------------
 # Helper: load and clean data
@@ -36,14 +36,7 @@ def load_clean_data():
 
     # Candidate numeric features
     # TODO for students: You have to select the optimal features.
-    candidate_features = [
-        "livingSpace",
-        "yearConstructed",
-        "noParkSpaces",
-        "picturecount",
-        "noRooms",
-        "totalRent",
-    ]
+    candidate_features = get_candidate_features()
 
     # Filter to only those that still exist
     selected_features = [f for f in candidate_features if f in df_train_clean.columns]
