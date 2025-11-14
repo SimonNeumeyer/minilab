@@ -30,7 +30,7 @@ def encode_categoricals(data: pd.DataFrame, encoder=None):
 # Possible Solution
 # ---------------------------------------------------------------------
 def _remove_outliers_iqr(df, column, clip):
-    factor = 1 if not clip else 3
+    factor = 2
     Q1 = df[column].dropna().quantile(0.25)
     Q3 = df[column].dropna().quantile(0.75)
     IQR = Q3 - Q1
@@ -50,7 +50,7 @@ def clean_data(df: pd.DataFrame, train=True) -> pd.DataFrame:
     train_path = os.path.join(project_root, "data", "train.csv")
     
     df_train = pd.read_csv(train_path)
-    _, encoder = _clean_data(df_train, train=train)
+    _, encoder = _clean_data(df_train, train=True)
     df_clean, _ = _clean_data(df, categorical_encoder=encoder, train=train)
 
     return df_clean
@@ -78,23 +78,19 @@ def _clean_data(df: pd.DataFrame, categorical_encoder=None, train=True) -> pd.Da
     ]
     df_clean.drop(columns=columns_to_drop, inplace=True)
 
-    if "totalRent" in df_clean.columns:
-        df_clean.dropna(subset=["totalRent"], inplace=True)
-
-    # # Computations on totalRent
-    # if (
-    #     "totalRent" in df_clean.columns
-    #     and "baseRent" in df_clean.columns
-    #     and "serviceCharge" in df_clean.columns
-    # ):
-    #     df_clean["totalRent"] = df_clean["totalRent"].fillna(
-    #         df_clean["baseRent"] + df_clean["serviceCharge"].fillna(0)
-    #     )
-    #     df_clean.drop(columns=["baseRent", "serviceCharge"], inplace=True)
-    
-
     # if "totalRent" in df_clean.columns:
     #     df_clean.dropna(subset=["totalRent"], inplace=True)
+
+    # Computations on totalRent
+    if (
+        "totalRent" in df_clean.columns
+        and "baseRent" in df_clean.columns
+        and "serviceCharge" in df_clean.columns
+    ):
+        df_clean["totalRent"] = df_clean["totalRent"].fillna(
+            df_clean["baseRent"] + df_clean["serviceCharge"].fillna(0)
+        )
+        df_clean.drop(columns=["baseRent", "serviceCharge"], inplace=True)
 
     # Computations on refurbishment
     df_clean["lastRefurbish"] = df_clean["lastRefurbish"].fillna(
@@ -140,7 +136,15 @@ def _clean_data(df: pd.DataFrame, categorical_encoder=None, train=True) -> pd.Da
         })
         .fillna(7)
     ).astype(int)
-
+    df_clean["energyEfficiencyClass_flag"] = (
+        df_clean["energyEfficiencyClass"]
+        .fillna("NO_INFORMATION")
+        .map({
+            "NO_INFORMATION": 0
+        })
+        .fillna(1)
+    ).astype(int)
+    
     # Bool
     bool_columns = {
         "newlyConst": False,
@@ -295,7 +299,13 @@ def _clean_data(df: pd.DataFrame, categorical_encoder=None, train=True) -> pd.Da
         set(df_clean.columns)
         - set(c for c in df_clean.columns if any(c.startswith(cat) for cat in categorical_columns))
         - set(categorical_columns)
-        - {"energyEfficiencyClass", "noParkSpaces", "lastRefurbish", "totalRent"}
+        - {
+            "energyEfficiencyClass",
+            "energyEfficiencyClass_flag",
+            "noParkSpaces",
+            "lastRefurbish",
+            "totalRent"
+        }
         - set(f"{c}_num" for c in nan_to_binary_categorical_columns)
         - set(bool_columns)
         - set(outlier_columns)
